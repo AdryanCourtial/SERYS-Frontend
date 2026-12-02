@@ -14,6 +14,8 @@ export default function Page() {
     <main>
       <h1>SERYS</h1>
 
+      Je fais le test du CI/CD à confirmer
+
       <Suspense fallback={<p>Chargement...</p>}>
         <RuntimeContent />
       </Suspense>
