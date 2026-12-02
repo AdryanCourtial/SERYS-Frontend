@@ -12,6 +12,7 @@ async function RuntimeContent() {
 export default function Page() {
   return (
     <main>
+      U
       <h1>SERYS</h1>
       <h1>Je fais le test du CI/CD à confirmer</h1>
 
