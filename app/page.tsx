@@ -13,8 +13,7 @@ export default function Page() {
   return (
     <main>
       <h1>SERYS</h1>
-
-      Je fais le test du CI/CD à confirmer
+      <h1>Je fais le test du CI/CD à confirmer</h1>
 
       <Suspense fallback={<p>Chargement...</p>}>
         <RuntimeContent />
