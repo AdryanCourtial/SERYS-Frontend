@@ -30,11 +30,17 @@ jobs:
     timeout-minutes: 10
 
     steps:
+      # 1. Configuration SSH
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
+          set -euo pipefail
+
+          test -n "$SSH_PRIVATE_KEY"
+          test -n "$SSH_KNOWN_HOSTS"
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
@@ -44,16 +50,59 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      -  name: Debug SSH configuration
-        
+      # 2. Diagnostic SSH
+      - name: Debug SSH configuration
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          set -euo pipefail
 
+          echo "=== Checking SSH secrets ==="
+          test -n "$SSH_HOST"
+          test -n "$SSH_USER"
+
+          echo "=== Checking SSH files ==="
+          test -s ~/.ssh/id_ed25519
+          test -s ~/.ssh/known_hosts
+          echo "SSH files: OK"
+
+          echo "=== Checking private key ==="
+          ssh-keygen -y -P "" \
+            -f ~/.ssh/id_ed25519 > /dev/null
+          echo "Private key: OK"
+
+          echo "=== Checking known_hosts ==="
+          ssh-keygen -F "$SSH_HOST" \
+            -f ~/.ssh/known_hosts > /dev/null || {
+              echo "ERROR: Host missing from known_hosts"
+              exit 1
+            }
+          echo "Host entry: OK"
+
+          echo "=== Testing SSH authentication ==="
+          ssh \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=10 \
+            "$SSH_USER@$SSH_HOST" \
+            "whoami"
+
+      # 3. Déploiement frontend
       - name: Deploy SERYS Frontend
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
         run: |
+          set -euo pipefail
+
           ssh \
+            -i ~/.ssh/id_ed25519 \
+            -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=10 \
             "$SSH_USER@$SSH_HOST" \
             "sudo -n /usr/local/sbin/serys-deploy frontend"
