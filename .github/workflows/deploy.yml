@@ -105,4 +105,4 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o ConnectTimeout=10 \
             "$SSH_USER@$SSH_HOST" \
-            "sudo -n /bin/bash /opt/serys/scripts/deploy.sh frontend"
+            "sudo -n /bin/bash /opt/serys/infra/deploy.sh frontend"
