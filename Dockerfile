@@ -3,7 +3,10 @@ FROM node:24-alpine AS deps
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+COPY .npmrc ./
+
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN,required=true \
+    npm ci
 
 # build Next.js
 FROM node:24-alpine AS builder
